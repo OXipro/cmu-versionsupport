@@ -444,21 +444,20 @@ public class Hologram implements IHolo {
         if (attached == null || !attached.isValid()) return;
         Entity vehicle = ((CraftEntity) attached).getHandle();
         Entity previous = vehicle;
+        net.minecraft.server.v1_8_R3.PlayerConnection connection = ((CraftPlayer) player).getHandle().playerConnection;
         if (includeHolo) {
             for (IHoloLine line : lines) {
                 if (line.isDestroyed() || !(line instanceof HoloLine)) continue;
                 Entity passenger = ((HoloLine) line).entity;
-                ((CraftPlayer) player).getHandle().playerConnection.sendPacket(
-                        new PacketPlayOutAttachEntity(0, passenger, previous));
+                connection.sendPacket(new PacketPlayOutAttachEntity(0, passenger, previous));
                 previous = passenger;
             }
-        } else {
-            for (IHoloLine line : lines) {
-                if (!(line instanceof HoloLine)) continue;
-                Entity passenger = ((HoloLine) line).entity;
-                ((CraftPlayer) player).getHandle().playerConnection.sendPacket(
-                        new PacketPlayOutAttachEntity(0, passenger, null));
-            }
+            return;
+        }
+        for (IHoloLine line : lines) {
+            if (!(line instanceof HoloLine)) continue;
+            Entity passenger = ((HoloLine) line).entity;
+            connection.sendPacket(new PacketPlayOutAttachEntity(0, passenger, null));
         }
     }
 }
