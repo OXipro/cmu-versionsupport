@@ -1,0 +1,153 @@
+package com.oxipro.cmu.versionsupport;
+
+import com.mojang.authlib.GameProfile;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.serializer.gson.GsonComponentSerializer;
+import net.minecraft.server.v1_8_R3.IChatBaseComponent;
+import net.minecraft.server.v1_8_R3.IScoreboardCriteria;
+import net.minecraft.server.v1_8_R3.PacketPlayOutPlayerInfo;
+import net.minecraft.server.v1_8_R3.PacketPlayOutScoreboardDisplayObjective;
+import net.minecraft.server.v1_8_R3.PacketPlayOutScoreboardObjective;
+import net.minecraft.server.v1_8_R3.PacketPlayOutScoreboardScore;
+import net.minecraft.server.v1_8_R3.PacketPlayOutScoreboardTeam;
+import net.minecraft.server.v1_8_R3.Scoreboard;
+import net.minecraft.server.v1_8_R3.ScoreboardObjective;
+import net.minecraft.server.v1_8_R3.ScoreboardScore;
+import net.minecraft.server.v1_8_R3.ScoreboardTeam;
+import org.bukkit.craftbukkit.v1_8_R3.entity.CraftPlayer;
+import org.bukkit.craftbukkit.v1_8_R3.util.CraftChatMessage;
+import org.bukkit.entity.Player;
+
+import java.lang.reflect.Field;
+import java.util.Collections;
+import java.util.List;
+import java.util.UUID;
+
+public class TabList_v1_8_R3 extends TabListBase {
+
+    private static final Field ACTION = field("a");
+    private static final Field ENTRIES = field("b");
+
+    @Override
+    public void show(Player viewer, UUID id, String name, Component text, Component prefix, Component suffix, String team, TabObjective objective, int score, Component scoreText) {
+        if (!TabLists.shown(viewer, id, name)) {
+            return;
+        }
+        String entry = TabLists.entry(name);
+        String teamId = teamId(team, entry);
+        boolean create = teamNeeded(viewer, teamId);
+        send(viewer, teamPacket(teamId, create ? 0 : 2));
+        send(viewer, teamPlayers(teamId, entry, 3));
+        track(viewer, teamId, entry);
+        send(viewer, info(id, entry, PacketPlayOutPlayerInfo.EnumPlayerInfoAction.ADD_PLAYER, text(TabLists.line(text, prefix, suffix))));
+        score(viewer, entry, score, false, objective);
+    }
+
+    @Override
+    public void hide(Player viewer, UUID id, String name, String team) {
+        if (viewer == null || id == null) {
+            return;
+        }
+        String entry = name == null || name.isEmpty() ? "" : TabLists.entry(name);
+        send(viewer, info(id, entry.isEmpty() ? " " : entry, PacketPlayOutPlayerInfo.EnumPlayerInfoAction.REMOVE_PLAYER, text(null)));
+        if (entry.isEmpty()) {
+            return;
+        }
+        String teamId = teamId(team, entry);
+        send(viewer, teamPlayers(teamId, entry, 4));
+        if (release(viewer, teamId, entry)) {
+            send(viewer, teamPacket(teamId, 1));
+        }
+        score(viewer, entry, 0, true, heldObjective(viewer));
+    }
+
+    @Override
+    public void score(Player viewer, String name, int score, Component scoreText) {
+        if (!TabLists.scored(viewer, name)) {
+            return;
+        }
+        score(viewer, TabLists.entry(name), score, false, heldObjective(viewer));
+    }
+
+    private void score(Player viewer, String name, int value, boolean remove, TabObjective kind) {
+        Scoreboard board = new Scoreboard();
+        ScoreboardObjective objective = board.registerObjective(TabLists.OBJECTIVE, IScoreboardCriteria.b);
+        objective.setDisplayName(" ");
+        objective.a(render(kind));
+        int action = objectiveAction(viewer, kind);
+        if (action == 2) {
+            send(viewer, new PacketPlayOutScoreboardObjective(objective, 1));
+        }
+        if (action != 0) {
+            send(viewer, new PacketPlayOutScoreboardObjective(objective, 0));
+            send(viewer, new PacketPlayOutScoreboardDisplayObjective(0, objective));
+        }
+        if (remove) {
+            send(viewer, new PacketPlayOutScoreboardScore(name, objective));
+            return;
+        }
+        ScoreboardScore row = new ScoreboardScore(board, objective, name);
+        row.setScore(Math.max(0, value));
+        send(viewer, new PacketPlayOutScoreboardScore(row));
+    }
+
+    private static PacketPlayOutScoreboardTeam teamPacket(String teamId, int mode) {
+        ScoreboardTeam team = new ScoreboardTeam(new Scoreboard(), teamId);
+        team.setPrefix("");
+        team.setNameTagVisibility(net.minecraft.server.v1_8_R3.ScoreboardTeamBase.EnumNameTagVisibility.NEVER);
+        return new PacketPlayOutScoreboardTeam(team, mode);
+    }
+
+    private static PacketPlayOutScoreboardTeam teamPlayers(String teamId, String name, int mode) {
+        ScoreboardTeam team = new ScoreboardTeam(new Scoreboard(), teamId);
+        return new PacketPlayOutScoreboardTeam(team, Collections.singletonList(name), mode);
+    }
+
+    private static PacketPlayOutPlayerInfo info(UUID id, String name, PacketPlayOutPlayerInfo.EnumPlayerInfoAction action, IChatBaseComponent display) {
+        PacketPlayOutPlayerInfo packet = new PacketPlayOutPlayerInfo();
+        if (ACTION == null || ENTRIES == null) {
+            return packet;
+        }
+        try {
+            ACTION.set(packet, action);
+            List entries = (List) ENTRIES.get(packet);
+            entries.add(packet.new PlayerInfoData(
+                    new GameProfile(id, name),
+                    1,
+                    net.minecraft.server.v1_8_R3.WorldSettings.EnumGamemode.SURVIVAL,
+                    display
+            ));
+        } catch (IllegalAccessException ignored) {
+        }
+        return packet;
+    }
+
+
+    private static IChatBaseComponent text(Component component) {
+        Component value = component == null ? Component.empty() : component;
+        return IChatBaseComponent.ChatSerializer.a(GsonComponentSerializer.gson().serialize(value));
+    }
+
+    private static void send(Player viewer, net.minecraft.server.v1_8_R3.Packet packet) {
+        if (packet == null) {
+            return;
+        }
+        ((CraftPlayer) viewer).getHandle().playerConnection.sendPacket(packet);
+    }
+
+    private static Field field(String name) {
+        try {
+            Field field = PacketPlayOutPlayerInfo.class.getDeclaredField(name);
+            field.setAccessible(true);
+            return field;
+        } catch (NoSuchFieldException ignored) {
+            return null;
+        }
+    }
+
+    private static IScoreboardCriteria.EnumScoreboardHealthDisplay render(TabObjective kind) {
+        return kind == TabObjective.HEARTS
+                ? IScoreboardCriteria.EnumScoreboardHealthDisplay.HEARTS
+                : IScoreboardCriteria.EnumScoreboardHealthDisplay.INTEGER;
+    }
+}
