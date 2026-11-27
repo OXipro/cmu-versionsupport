@@ -68,7 +68,7 @@ public class EntityUtils_v1_21_R7 implements EntityUtilsSupport {
         items.add(new DataWatcher.c<>(CUSTOM_NAME_ID, DataWatcherRegistry.g, Optional.ofNullable(name)));
         items.add(new DataWatcher.c<>(CUSTOM_NAME_VISIBLE_ID, DataWatcherRegistry.k, visible));
         PacketPlayOutEntityMetadata packet = new PacketPlayOutEntityMetadata(entity.getEntityId(), items);
-        ((CraftPlayer) viewer).getHandle().g.sendPacket(packet);
+        ((CraftPlayer) viewer).getHandle().g.b(packet);
     }
 
     private static IChatBaseComponent toNms(Component component) {
