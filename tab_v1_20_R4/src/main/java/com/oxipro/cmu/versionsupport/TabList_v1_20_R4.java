@@ -155,7 +155,7 @@ public class TabList_v1_20_R4 extends TabListBase {
         if (packet == null) {
             return;
         }
-        ((CraftPlayer) viewer).getHandle().c.sendPacket(packet);
+        ((CraftPlayer) viewer).getHandle().c.b(packet);
     }
 
     private static java.util.Optional<net.minecraft.network.chat.numbers.NumberFormat> format(TabObjective kind, Component scoreText) {
