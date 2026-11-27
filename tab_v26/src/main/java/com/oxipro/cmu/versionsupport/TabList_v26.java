@@ -22,10 +22,7 @@ import org.bukkit.craftbukkit.entity.CraftPlayer;
 import org.bukkit.craftbukkit.util.CraftChatMessage;
 import org.bukkit.entity.Player;
 
-import java.lang.invoke.MethodHandles;
-import java.lang.invoke.VarHandle;
 import java.util.Collections;
-import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -35,8 +32,6 @@ public class TabList_v26 extends TabListBase {
     protected int teamLimit() {
         return TabLists.TEAM_LIMIT;
     }
-
-    private static final VarHandle ENTRIES = entries();
 
     @Override
     public void show(Player viewer, UUID id, String name, net.kyori.adventure.text.Component text, net.kyori.adventure.text.Component prefix, net.kyori.adventure.text.Component suffix, String team, TabObjective objective, int score, net.kyori.adventure.text.Component scoreText) {
@@ -119,8 +114,7 @@ public class TabList_v26 extends TabListBase {
 
     private static ClientboundPlayerInfoUpdatePacket info(UUID id, String name, Component display) {
         ClientboundPlayerInfoUpdatePacket packet = ClientboundPlayerInfoUpdatePacket.createPlayerInitializing(Collections.emptyList());
-        if (ENTRIES != null) {
-            ENTRIES.set(packet, Collections.singletonList(new ClientboundPlayerInfoUpdatePacket.Entry(
+        return PacketEntries.fill(packet, Collections.singletonList(new ClientboundPlayerInfoUpdatePacket.Entry(
                     id,
                     new GameProfile(id, name),
                     true,
@@ -131,8 +125,6 @@ public class TabList_v26 extends TabListBase {
                     0,
                     null
             )));
-        }
-        return packet;
     }
 
     private static Component text(net.kyori.adventure.text.Component component) {
@@ -147,14 +139,6 @@ public class TabList_v26 extends TabListBase {
         ((CraftPlayer) viewer).getHandle().connection.send(packet);
     }
 
-    private static VarHandle entries() {
-        try {
-            return MethodHandles.privateLookupIn(ClientboundPlayerInfoUpdatePacket.class, MethodHandles.lookup())
-                    .findVarHandle(ClientboundPlayerInfoUpdatePacket.class, "entries", List.class);
-        } catch (ReflectiveOperationException ignored) {
-            return null;
-        }
-    }
 
     private static java.util.Optional<net.minecraft.network.chat.numbers.NumberFormat> format(TabObjective kind, net.kyori.adventure.text.Component scoreText) {
         if (kind != TabObjective.TEXT || TabLists.blank(scoreText)) {

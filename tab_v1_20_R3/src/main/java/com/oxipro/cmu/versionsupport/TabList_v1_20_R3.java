@@ -19,10 +19,7 @@ import org.bukkit.craftbukkit.v1_20_R3.entity.CraftPlayer;
 import org.bukkit.craftbukkit.v1_20_R3.util.CraftChatMessage;
 import org.bukkit.entity.Player;
 
-import java.lang.invoke.MethodHandles;
-import java.lang.invoke.VarHandle;
 import java.util.Collections;
-import java.util.List;
 import java.util.UUID;
 
 public class TabList_v1_20_R3 extends TabListBase {
@@ -113,8 +110,7 @@ public class TabList_v1_20_R3 extends TabListBase {
     private static net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket info(UUID id, String name, IChatBaseComponent display) {
         net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket packet =
                 net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket.a(Collections.<net.minecraft.server.level.EntityPlayer>emptyList());
-        if (ENTRIES != null) {
-            ENTRIES.set(packet, Collections.singletonList(new net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket.b(
+        return PacketEntries.fill(packet, Collections.singletonList(new net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket.b(
                     id,
                     new GameProfile(id, name),
                     true,
@@ -122,21 +118,6 @@ public class TabList_v1_20_R3 extends TabListBase {
                     net.minecraft.world.level.EnumGamemode.a,
                     display, null
             )));
-        }
-        return packet;
-    }
-
-    private static final VarHandle ENTRIES = entries();
-
-    private static VarHandle entries() {
-        try {
-            return MethodHandles.privateLookupIn(
-                    net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket.class,
-                    MethodHandles.lookup()
-            ).findVarHandle(net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket.class, "b", List.class);
-        } catch (ReflectiveOperationException ignored) {
-            return null;
-        }
     }
 
 
