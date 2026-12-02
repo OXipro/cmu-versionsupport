@@ -40,8 +40,13 @@ public class TabList_v1_8_R3 extends TabListBase {
         send(viewer, teamPacket(teamId, create ? 0 : 2));
         send(viewer, teamPlayers(teamId, entry, 3));
         track(viewer, teamId, entry);
-        send(viewer, info(id, entry, PacketPlayOutPlayerInfo.EnumPlayerInfoAction.ADD_PLAYER, text(TabLists.line(text, prefix, suffix))));
+        IChatBaseComponent display = text(TabLists.line(text, prefix, suffix));
+        send(viewer, info(id, entry, PacketPlayOutPlayerInfo.EnumPlayerInfoAction.ADD_PLAYER, display));
         score(viewer, entry, score, false, objective);
+        String formatted = CraftChatMessage.fromComponent(display);
+        if (formatted != null && !formatted.isEmpty() && !formatted.equals(entry)) {
+            score(viewer, TabLists.clip(formatted, 40), score, false, objective);
+        }
     }
 
     @Override
@@ -85,8 +90,13 @@ public class TabList_v1_8_R3 extends TabListBase {
     }
 
     private static PacketPlayOutScoreboardTeam teamPacket(String teamId, int mode) {
+        return teamPacket(teamId, mode, "", "");
+    }
+
+    private static PacketPlayOutScoreboardTeam teamPacket(String teamId, int mode, String prefix, String suffix) {
         ScoreboardTeam team = new ScoreboardTeam(new Scoreboard(), teamId);
-        team.setPrefix("");
+        team.setPrefix(prefix == null ? "" : prefix);
+        team.setSuffix(suffix == null ? "" : suffix);
         team.setNameTagVisibility(net.minecraft.server.v1_8_R3.ScoreboardTeamBase.EnumNameTagVisibility.NEVER);
         return new PacketPlayOutScoreboardTeam(team, mode);
     }

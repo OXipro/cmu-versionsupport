@@ -27,6 +27,10 @@ final class TabLists {
         return cut(name, NAME_LIMIT);
     }
 
+    static String clip(String value, int limit) {
+        return cut(value, limit);
+    }
+
     static String teamId(String team, String name, int limit) {
         String raw = team != null && !team.isEmpty() ? team : "c" + Integer.toHexString(name.hashCode());
         return cut(raw, limit);

@@ -37,11 +37,25 @@ public class TabList_v1_10_R1 extends TabListBase {
         String entry = TabLists.entry(name);
         String teamId = teamId(team, entry);
         boolean create = teamNeeded(viewer, teamId);
-        send(viewer, teamPacket(teamId, create ? 0 : 2));
+        Component line = TabLists.line(text, prefix, suffix);
+        IChatBaseComponent display = text(line);
+        String formatted = CraftChatMessage.fromComponent(display);
+        String teamPrefix = "";
+        String teamSuffix = "";
+        int at = formatted == null || entry.isEmpty() ? -1 : formatted.indexOf(entry);
+        if (at >= 0) {
+            teamPrefix = TabLists.clip(formatted.substring(0, at), 16);
+            teamSuffix = TabLists.clip(formatted.substring(at + entry.length()), 16);
+            display = null;
+        }
+        send(viewer, teamPacket(teamId, create ? 0 : 2, teamPrefix, teamSuffix));
         send(viewer, teamPlayers(teamId, entry, 3));
         track(viewer, teamId, entry);
-        send(viewer, info(id, entry, PacketPlayOutPlayerInfo.EnumPlayerInfoAction.ADD_PLAYER, text(TabLists.line(text, prefix, suffix))));
+        send(viewer, info(id, entry, PacketPlayOutPlayerInfo.EnumPlayerInfoAction.ADD_PLAYER, display));
         score(viewer, entry, score, false, objective);
+        if (display != null && formatted != null && !formatted.isEmpty() && !formatted.equals(entry)) {
+            score(viewer, TabLists.clip(formatted, 40), score, false, objective);
+        }
     }
 
     @Override
@@ -85,8 +99,13 @@ public class TabList_v1_10_R1 extends TabListBase {
     }
 
     private static PacketPlayOutScoreboardTeam teamPacket(String teamId, int mode) {
+        return teamPacket(teamId, mode, "", "");
+    }
+
+    private static PacketPlayOutScoreboardTeam teamPacket(String teamId, int mode, String prefix, String suffix) {
         ScoreboardTeam team = new ScoreboardTeam(new Scoreboard(), teamId);
-        team.setPrefix("");
+        team.setPrefix(prefix == null ? "" : prefix);
+        team.setSuffix(suffix == null ? "" : suffix);
         team.setNameTagVisibility(net.minecraft.server.v1_10_R1.ScoreboardTeamBase.EnumNameTagVisibility.NEVER);
         team.setCollisionRule(net.minecraft.server.v1_10_R1.ScoreboardTeamBase.EnumTeamPush.NEVER);
         return new PacketPlayOutScoreboardTeam(team, mode);
