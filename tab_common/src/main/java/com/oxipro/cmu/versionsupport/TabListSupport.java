@@ -19,6 +19,12 @@ public interface TabListSupport {
 
     void forget(Player viewer);
 
+    void skin(UUID id, String value, String signature);
+
+    void clearSkin(UUID id);
+
+    String[] skin(Player player);
+
     class SupportBuilder {
 
         public static TabListSupport load() {

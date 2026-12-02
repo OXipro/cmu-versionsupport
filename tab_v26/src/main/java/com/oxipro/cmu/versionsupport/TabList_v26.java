@@ -111,7 +111,7 @@ public class TabList_v26 extends TabListBase {
         ClientboundPlayerInfoUpdatePacket packet = ClientboundPlayerInfoUpdatePacket.createPlayerInitializing(Collections.emptyList());
         return PacketEntries.fill(packet, Collections.singletonList(new ClientboundPlayerInfoUpdatePacket.Entry(
                     id,
-                    new GameProfile(id, name),
+                    profile(id, name),
                     true,
                     1,
                     GameType.SURVIVAL,
@@ -145,4 +145,35 @@ public class TabList_v26 extends TabListBase {
     private static ObjectiveCriteria.RenderType render(TabObjective kind) {
         return kind == TabObjective.HEARTS ? ObjectiveCriteria.RenderType.HEARTS : ObjectiveCriteria.RenderType.INTEGER;
     }
+
+    private static GameProfile profile(UUID id, String name) {
+        String[] skin = TabSkins.get(id);
+        if (skin == null || skin.length == 0 || skin[0] == null || skin[0].isEmpty()) {
+            return new GameProfile(id, name);
+        }
+        com.mojang.authlib.properties.Property property = skin.length < 2 || skin[1] == null || skin[1].isEmpty()
+                ? new com.mojang.authlib.properties.Property("textures", skin[0])
+                : new com.mojang.authlib.properties.Property("textures", skin[0], skin[1]);
+        return new GameProfile(id, name, new com.mojang.authlib.properties.PropertyMap(
+                com.google.common.collect.ImmutableMultimap.of("textures", property)));
+    }
+
+    @Override
+    public String[] skin(Player player) {
+        if (player == null) {
+            return null;
+        }
+        GameProfile profile = ((CraftPlayer) player).getProfile();
+        if (profile == null || profile.properties() == null || profile.properties().get("textures") == null) {
+            return null;
+        }
+        for (com.mojang.authlib.properties.Property property : profile.properties().get("textures")) {
+            if (property == null || property.value() == null) {
+                continue;
+            }
+            return new String[]{property.value(), property.signature()};
+        }
+        return null;
+    }
+
 }

@@ -93,6 +93,18 @@ abstract class TabListBase implements TabListSupport {
         viewers.remove(viewer.getUniqueId());
     }
 
+    @Override
+    public void skin(UUID id, String value, String signature) {
+        TabSkins.put(id, value, signature);
+    }
+
+    @Override
+    public void clearSkin(UUID id) {
+        TabSkins.clear(id);
+    }
+
+    public abstract String[] skin(Player player);
+
     private Viewer state(Player viewer) {
         UUID id = viewer.getUniqueId();
         Viewer state = viewers.get(id);

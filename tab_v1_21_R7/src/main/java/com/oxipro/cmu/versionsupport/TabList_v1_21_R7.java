@@ -107,7 +107,7 @@ public class TabList_v1_21_R7 extends TabListBase {
                 net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket.a(Collections.<net.minecraft.server.level.EntityPlayer>emptyList());
         return PacketEntries.fill(packet, Collections.singletonList(new net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket.b(
                     id,
-                    new GameProfile(id, name),
+                    profile(id, name),
                     true,
                     1,
                     net.minecraft.world.level.EnumGamemode.a,
@@ -146,4 +146,35 @@ public class TabList_v1_21_R7 extends TabListBase {
                 ? IScoreboardCriteria.EnumScoreboardHealthDisplay.b
                 : IScoreboardCriteria.EnumScoreboardHealthDisplay.a;
     }
+
+    private static GameProfile profile(UUID id, String name) {
+        String[] skin = TabSkins.get(id);
+        if (skin == null || skin.length == 0 || skin[0] == null || skin[0].isEmpty()) {
+            return new GameProfile(id, name);
+        }
+        com.mojang.authlib.properties.Property property = skin.length < 2 || skin[1] == null || skin[1].isEmpty()
+                ? new com.mojang.authlib.properties.Property("textures", skin[0])
+                : new com.mojang.authlib.properties.Property("textures", skin[0], skin[1]);
+        return new GameProfile(id, name, new com.mojang.authlib.properties.PropertyMap(
+                com.google.common.collect.ImmutableMultimap.of("textures", property)));
+    }
+
+    @Override
+    public String[] skin(Player player) {
+        if (player == null) {
+            return null;
+        }
+        GameProfile profile = ((CraftPlayer) player).getProfile();
+        if (profile == null || profile.properties() == null || profile.properties().get("textures") == null) {
+            return null;
+        }
+        for (com.mojang.authlib.properties.Property property : profile.properties().get("textures")) {
+            if (property == null || property.value() == null) {
+                continue;
+            }
+            return new String[]{property.value(), property.signature()};
+        }
+        return null;
+    }
+
 }

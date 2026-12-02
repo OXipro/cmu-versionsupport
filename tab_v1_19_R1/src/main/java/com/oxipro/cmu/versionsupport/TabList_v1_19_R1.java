@@ -115,7 +115,7 @@ public class TabList_v1_19_R1 extends TabListBase {
         try {
             List entries = (List) ENTRIES.get(packet);
             entries.add(new net.minecraft.network.protocol.game.PacketPlayOutPlayerInfo.PlayerInfoData(
-                    new GameProfile(id, name),
+                    profile(id, name),
                     1,
                     net.minecraft.world.level.EnumGamemode.a,
                     display, null
@@ -150,4 +150,36 @@ public class TabList_v1_19_R1 extends TabListBase {
                 ? IScoreboardCriteria.EnumScoreboardHealthDisplay.b
                 : IScoreboardCriteria.EnumScoreboardHealthDisplay.a;
     }
+
+    private static GameProfile profile(UUID id, String name) {
+        GameProfile profile = new GameProfile(id, name);
+        String[] skin = TabSkins.get(id);
+        if (skin == null || skin.length == 0 || skin[0] == null || skin[0].isEmpty()) {
+            return profile;
+        }
+        com.mojang.authlib.properties.Property property = skin.length < 2 || skin[1] == null || skin[1].isEmpty()
+                ? new com.mojang.authlib.properties.Property("textures", skin[0])
+                : new com.mojang.authlib.properties.Property("textures", skin[0], skin[1]);
+        profile.getProperties().put("textures", property);
+        return profile;
+    }
+
+    @Override
+    public String[] skin(Player player) {
+        if (player == null) {
+            return null;
+        }
+        GameProfile profile = ((CraftPlayer) player).getProfile();
+        if (profile == null || profile.getProperties() == null || profile.getProperties().get("textures") == null) {
+            return null;
+        }
+        for (com.mojang.authlib.properties.Property property : profile.getProperties().get("textures")) {
+            if (property == null || property.getValue() == null) {
+                continue;
+            }
+            return new String[]{property.getValue(), property.getSignature()};
+        }
+        return null;
+    }
+
 }
