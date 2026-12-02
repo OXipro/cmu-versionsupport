@@ -40,7 +40,7 @@ public class TabList_v1_21_R5 extends TabListBase {
         send(viewer, PacketPlayOutScoreboardTeam.a(nmsTeam, teamNeeded(viewer, teamId)));
         send(viewer, players(nmsTeam, entry, "ADD"));
         track(viewer, teamId, entry);
-        send(viewer, info(id, entry, text(text)));
+        send(viewer, info(id, entry, text(TabLists.line(text, prefix, suffix))));
         send(viewer, new PacketPlayOutScoreboardScore(entry, TabLists.OBJECTIVE, Math.max(0, score), java.util.Optional.empty(), format(objective, scoreText)));
     }
 
@@ -92,7 +92,7 @@ public class TabList_v1_21_R5 extends TabListBase {
         ScoreboardTeam team = new ScoreboardTeam(new Scoreboard(), teamId);
                 team.b(text(prefix));
         team.c(text(suffix));
-        team.a(ScoreboardTeamBase.EnumNameTagVisibility.b);
+        team.a(ScoreboardTeamBase.EnumNameTagVisibility.a);
         team.a(ScoreboardTeamBase.EnumTeamPush.b);
         return team;
     }
