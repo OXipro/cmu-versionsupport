@@ -13,6 +13,10 @@ public interface TabListSupport {
 
     void score(Player viewer, String name, int score, Component scoreText);
 
+    void hold(Player viewer, TabObjective objective);
+
+    TabObjective held(Player viewer);
+
     void forget(Player viewer);
 
     class SupportBuilder {

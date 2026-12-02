@@ -45,7 +45,6 @@ public class TabList_v26 extends TabListBase {
         send(viewer, ClientboundSetPlayerTeamPacket.createPlayerPacket(nmsTeam, entry, ClientboundSetPlayerTeamPacket.Action.ADD));
         track(viewer, teamId, entry);
         send(viewer, info(id, entry, text(text)));
-        ensure(viewer, objective);
         send(viewer, score(entry, score, objective, scoreText));
     }
 
@@ -74,7 +73,6 @@ public class TabList_v26 extends TabListBase {
             return;
         }
         TabObjective kind = heldObjective(viewer);
-        ensure(viewer, kind);
         send(viewer, score(TabLists.entry(name), score, kind, scoreText));
     }
 
@@ -92,10 +90,7 @@ public class TabList_v26 extends TabListBase {
                 false,
                 null
         );
-        if (action == 2) {
-            send(viewer, new ClientboundSetObjectivePacket(objective, ClientboundSetObjectivePacket.METHOD_REMOVE));
-        }
-        send(viewer, new ClientboundSetObjectivePacket(objective, ClientboundSetObjectivePacket.METHOD_ADD));
+        send(viewer, new ClientboundSetObjectivePacket(objective, ClientboundSetObjectivePacket.METHOD_CHANGE));
         send(viewer, new ClientboundSetDisplayObjectivePacket(DisplaySlot.LIST, objective));
     }
 

@@ -23,12 +23,12 @@ abstract class TabListBase implements TabListSupport {
     protected final int objectiveAction(Player viewer, TabObjective objective) {
         Viewer state = state(viewer);
         TabObjective next = objective == null ? TabObjective.HEARTS : objective;
-        if (next == state.objective) {
+        state.objective = next;
+        if (next == state.sent) {
             return 0;
         }
-        boolean replace = state.objective != null;
-        state.objective = next;
-        return replace ? 2 : 1;
+        state.sent = next;
+        return 2;
     }
 
     protected final TabObjective heldObjective(Player viewer) {
@@ -70,6 +70,22 @@ abstract class TabListBase implements TabListSupport {
     }
 
     @Override
+    public void hold(Player viewer, TabObjective objective) {
+        if (viewer == null) {
+            return;
+        }
+        state(viewer).objective = objective == null ? TabObjective.INTEGER : objective;
+    }
+
+    @Override
+    public TabObjective held(Player viewer) {
+        if (viewer == null) {
+            return TabObjective.INTEGER;
+        }
+        return heldObjective(viewer);
+    }
+
+    @Override
     public void forget(Player viewer) {
         if (viewer == null) {
             return;
@@ -92,6 +108,7 @@ abstract class TabListBase implements TabListSupport {
         private final Set<String> teams = new HashSet<String>();
         private final Map<String, Set<String>> members = new HashMap<String, Set<String>>();
         private TabObjective objective;
+        private TabObjective sent;
 
         private Viewer(int entityId) {
             this.entityId = entityId;

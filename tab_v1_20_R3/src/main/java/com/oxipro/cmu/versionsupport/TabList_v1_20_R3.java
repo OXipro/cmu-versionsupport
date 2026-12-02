@@ -41,7 +41,6 @@ public class TabList_v1_20_R3 extends TabListBase {
         send(viewer, PacketPlayOutScoreboardTeam.a(nmsTeam, entry, PacketPlayOutScoreboardTeam.a.a));
         track(viewer, teamId, entry);
         send(viewer, info(id, entry, text(text)));
-        ensure(viewer, objective);
         send(viewer, new PacketPlayOutScoreboardScore(entry, TabLists.OBJECTIVE, Math.max(0, score), null, format(objective, scoreText)));
     }
 
@@ -70,7 +69,6 @@ public class TabList_v1_20_R3 extends TabListBase {
             return;
         }
         String entry = TabLists.entry(name);
-        ensure(viewer, heldObjective(viewer));
         send(viewer, new PacketPlayOutScoreboardScore(entry, TabLists.OBJECTIVE, Math.max(0, score), null, format(heldObjective(viewer), scoreText)));
     }
 
@@ -86,10 +84,7 @@ public class TabList_v1_20_R3 extends TabListBase {
                 text(Component.empty()),
                 render(kind), false, null
         );
-        if (action == 2) {
-            send(viewer, new PacketPlayOutScoreboardObjective(objective, 1));
-        }
-        send(viewer, new PacketPlayOutScoreboardObjective(objective, 0));
+        send(viewer, new PacketPlayOutScoreboardObjective(objective, 2));
         send(viewer, new PacketPlayOutScoreboardDisplayObjective(net.minecraft.world.scores.DisplaySlot.a, objective));
     }
 

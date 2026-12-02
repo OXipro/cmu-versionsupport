@@ -42,7 +42,6 @@ public class TabList_v1_15_R1 extends TabListBase {
         send(viewer, teamPlayers(teamId, entry, 3));
         track(viewer, teamId, entry);
         send(viewer, info(id, entry, PacketPlayOutPlayerInfo.EnumPlayerInfoAction.ADD_PLAYER, text(text)));
-        ensure(viewer, objective);
         send(viewer, new PacketPlayOutScoreboardScore(ScoreboardServer.Action.CHANGE, TabLists.OBJECTIVE, entry, Math.max(0, score)));
     }
 
@@ -69,7 +68,6 @@ public class TabList_v1_15_R1 extends TabListBase {
         if (!TabLists.scored(viewer, name)) {
             return;
         }
-        ensure(viewer, heldObjective(viewer));
         send(viewer, new PacketPlayOutScoreboardScore(ScoreboardServer.Action.CHANGE, TabLists.OBJECTIVE, TabLists.entry(name), Math.max(0, score)));
     }
 
@@ -85,10 +83,7 @@ public class TabList_v1_15_R1 extends TabListBase {
                 text(Component.empty()),
                 render(kind)
         );
-        if (action == 2) {
-            send(viewer, new PacketPlayOutScoreboardObjective(objective, 1));
-        }
-        send(viewer, new PacketPlayOutScoreboardObjective(objective, 0));
+        send(viewer, new PacketPlayOutScoreboardObjective(objective, 2));
         send(viewer, new PacketPlayOutScoreboardDisplayObjective(0, objective));
     }
 

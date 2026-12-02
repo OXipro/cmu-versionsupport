@@ -11,6 +11,7 @@ import net.minecraft.server.v1_9_R2.PacketPlayOutScoreboardObjective;
 import net.minecraft.server.v1_9_R2.PacketPlayOutScoreboardScore;
 import net.minecraft.server.v1_9_R2.PacketPlayOutScoreboardTeam;
 import net.minecraft.server.v1_9_R2.Scoreboard;
+import net.minecraft.server.v1_9_R2.ScoreboardBaseCriteria;
 import net.minecraft.server.v1_9_R2.ScoreboardObjective;
 import net.minecraft.server.v1_9_R2.ScoreboardScore;
 import net.minecraft.server.v1_9_R2.ScoreboardTeam;
@@ -71,17 +72,9 @@ public class TabList_v1_9_R2 extends TabListBase {
 
     private void score(Player viewer, String name, int value, boolean remove, TabObjective kind) {
         Scoreboard board = new Scoreboard();
-        ScoreboardObjective objective = board.registerObjective(TabLists.OBJECTIVE, IScoreboardCriteria.b);
+        ScoreboardObjective objective = board.registerObjective(TabLists.OBJECTIVE, criteria(kind));
         objective.setDisplayName(" ");
         objective.a(render(kind));
-        int action = objectiveAction(viewer, kind);
-        if (action == 2) {
-            send(viewer, new PacketPlayOutScoreboardObjective(objective, 1));
-        }
-        if (action != 0) {
-            send(viewer, new PacketPlayOutScoreboardObjective(objective, 0));
-            send(viewer, new PacketPlayOutScoreboardDisplayObjective(0, objective));
-        }
         if (remove) {
             send(viewer, new PacketPlayOutScoreboardScore(name, objective));
             return;
@@ -151,4 +144,22 @@ public class TabList_v1_9_R2 extends TabListBase {
                 ? IScoreboardCriteria.EnumScoreboardHealthDisplay.HEARTS
                 : IScoreboardCriteria.EnumScoreboardHealthDisplay.INTEGER;
     }
+
+    private static IScoreboardCriteria criteria(TabObjective kind) {
+        return kind == TabObjective.HEARTS ? HEARTS : IScoreboardCriteria.b;
+    }
+
+    private static final class HeartsCriteria extends ScoreboardBaseCriteria {
+
+        private HeartsCriteria() {
+            super("cme-hearts");
+        }
+
+        @Override
+        public IScoreboardCriteria.EnumScoreboardHealthDisplay c() {
+            return IScoreboardCriteria.EnumScoreboardHealthDisplay.HEARTS;
+        }
+    }
+
+    private static final IScoreboardCriteria HEARTS = new HeartsCriteria();
 }
